@@ -3,6 +3,32 @@ use dotenvy::dotenv;
 use serde::{Deserialize, Serialize};
 use std::env;
 
+//menampung semua variable dari .env
+#[derive(Debug, Clone)]
+struct Config {
+    app_name: String,
+    host: String,
+    port: u16,
+    database_url: String,
+}
+
+impl Config {
+    fn from_env() -> Self {
+        dotenv().ok(); // load .env
+
+        Self {
+            app_name: env::var("APP_NAME").unwrap_or_else(|_| "MyApp".to_string()),
+            host: env::var("APP_HOST").unwrap_or_else(|_| "127.0.0.1".to_string()),
+            port: env::var("APP_PORT")
+                .unwrap_or_else(|_| "8080".to_string())
+                .parse::<u16>()
+                .expect("APP_PORT harus angka"),
+            database_url: env::var("DATABASE_URL")
+                .unwrap_or_else(|_| "sqlite://data.db".to_string()),
+        }
+    }
+}
+
 #[derive(Serialize)]
 struct User {
     id: u32,
@@ -12,6 +38,11 @@ struct User {
 #[derive(Deserialize)]
 struct NewUser {
     name: String,
+}
+
+#[get("/")]
+async fn root(config: web::Data<Config>) -> impl Responder {
+    HttpResponse::Ok().body(format!("Hello, from {}!", config.app_name))
 }
 
 // GET /users
@@ -51,30 +82,29 @@ async fn create_user(user: web::Json<NewUser>) -> impl Responder {
     HttpResponse::Created().json(created)
 }
 
-#[get("/")]
-async fn root() -> impl Responder {
-    HttpResponse::Ok().body("Hello, Actix REST API!")
-}
-
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    // load file .env
-    dotenv().ok();
+    let config = Config::from_env();
 
-    let host = env::var("APP_HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
-    let port = env::var("APP_POST").unwrap_or_else(|_| "8080".to_string());
-    let app_name = env::var("APP_NAME").unwrap_or_else(|_| "REST svr".to_string());
+    println!(
+        "🚀 Server {} at http://{}:{}",
+        config.app_name, config.host, config.port
+    );
 
-    println!("🚀 Server {app_name} at http://{host}:{port}");
+    println!("📦 Connected to database: {}", config.database_url);
 
-    HttpServer::new(|| {
+    // masukkan Config ke dalam state global Actix (Data)
+    let config_data = web::Data::new(config.clone());
+
+    HttpServer::new(move || {
         App::new()
+            .app_data(config_data.clone())
             .service(root)
             .service(list_user)
             .service(create_user)
             .route("/users/{id}", web::get().to(get_user))
     })
-    .bind((host.as_str(), port.parse::<u16>().unwrap()))?
+    .bind((config.host.as_str(), config.port))?
     .run()
     .await
 }

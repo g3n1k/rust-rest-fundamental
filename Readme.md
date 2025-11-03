@@ -29,3 +29,10 @@ cp .env-example .env
 # run server
 cargo run
 ```
+
+## 03 env config struct
+menggunakan struct untuk menyimpan seluruh config,
+dengan menempatkan satu tempat kita bisa memanggilnya dari mana saja
+```bash
+git checkout 03_env_struct
+```
