@@ -1,5 +1,7 @@
 use actix_web::{App, HttpResponse, HttpServer, Responder, get, post, web};
+use dotenvy::dotenv;
 use serde::{Deserialize, Serialize};
+use std::env;
 
 #[derive(Serialize)]
 struct User {
@@ -52,12 +54,18 @@ async fn create_user(user: web::Json<NewUser>) -> impl Responder {
 #[get("/")]
 async fn root() -> impl Responder {
     HttpResponse::Ok().body("Hello, Actix REST API!")
-    // HttpResponse::Ok().json("yes")
 }
 
 #[actix_web::main]
 async fn main() -> std::io::Result<()> {
-    println!("🚀 Server running at http://127.0.0.1:8080");
+    // load file .env
+    dotenv().ok();
+
+    let host = env::var("APP_HOST").unwrap_or_else(|_| "0.0.0.0".to_string());
+    let port = env::var("APP_POST").unwrap_or_else(|_| "8080".to_string());
+    let app_name = env::var("APP_NAME").unwrap_or_else(|_| "REST svr".to_string());
+
+    println!("🚀 Server {app_name} at http://{host}:{port}");
 
     HttpServer::new(|| {
         App::new()
@@ -66,7 +74,7 @@ async fn main() -> std::io::Result<()> {
             .service(create_user)
             .route("/users/{id}", web::get().to(get_user))
     })
-    .bind(("0.0.0.0", 8080))?
+    .bind((host.as_str(), port.parse::<u16>().unwrap()))?
     .run()
     .await
 }
