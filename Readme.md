@@ -36,3 +36,47 @@ dengan menempatkan satu tempat kita bisa memanggilnya dari mana saja
 ```bash
 git checkout 03_env_struct
 ```
+
+
+## 04 sqlx sqlite
+
+meyimpan semua data di db sqlite, endpoint yang kita miliki
+
+| HTTP     | Endpoint      | Deskripsi              |
+| -------- | ------------- | ---------------------- |
+| `GET`    | `/users`      | Menampilkan semua user |
+| `GET`    | `/users/{id}` | Menampilkan 1 user     |
+| `POST`   | `/users`      | Membuat user baru      |
+| `DELETE` | `/users/{id}` | Menghapus user         |
+| `PUT`    | `/users/{id}` | Mengupdate user         |
+
+```bash
+touch data.db
+git checkout 04_sqlx_sq
+# run server
+cargo run
+
+curl http://127.0.0.1:8080/users | jq
+
+curl -X POST http://127.0.0.1:8080/users \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Charlie"}' | jq
+
+curl -X POST http://127.0.0.1:8080/users \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Diana"}' | jq
+
+curl http://127.0.0.1:8080/users | jq
+
+curl -X PUT http://127.0.0.1:8080/users/2 \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Diana Queen"}' | jq
+
+curl http://127.0.0.1:8080/users | jq
+
+curl http://127.0.0.1:8080/users/1 | jq
+
+curl -X DELETE http://127.0.0.1:8080/users/1
+
+curl http://127.0.0.1:8080/users | jq
+```
