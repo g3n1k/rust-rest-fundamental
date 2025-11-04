@@ -52,7 +52,7 @@ meyimpan semua data di db sqlite, endpoint yang kita miliki
 
 ```bash
 touch data.db
-git checkout 04_sqlx_sq
+git checkout 04_sqlx_rest
 # run server
 cargo run
 
