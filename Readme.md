@@ -80,3 +80,41 @@ curl -X DELETE http://127.0.0.1:8080/users/1
 
 curl http://127.0.0.1:8080/users | jq
 ```
+
+## 05 modular
+memecah struktur kode ini menjadi kecil sehingga:
+- lebih mudah dikembangkan
+- lebih rapi untuk testing
+- siap untuk scale ke microservice
+
+strukture project berubah seperti ini
+```bash
+src/
+├── main.rs          # entry point
+├── config.rs        # baca file .env dan buat Config struct
+├── db.rs            # koneksi dan migrasi database
+├── models.rs        # definisi struct User dan NewUser
+└── routes/
+    ├── mod.rs       # daftar semua route module
+    └── user.rs      # semua endpoint /users
+```
+
+```bash
+ git checkout 05_modular
+
+# run it
+cargo run
+```
+
+dan test CRUD
+
+```bash
+
+curl http://127.0.0.1:8080/users | jq
+
+curl -X POST http://127.0.0.1:8080/users \
+    -H "Content-Type: application/json" \
+    -d '{"name":"William"}' | jq
+
+curl http://127.0.0.1:8080/users | jq
+```
