@@ -118,3 +118,70 @@ curl -X POST http://127.0.0.1:8080/users \
 
 curl http://127.0.0.1:8080/users | jq
 ```
+
+## 06 repository service pattern
+
+refactor dengan menambahkan Repository / Service Layer pattern.
+pemisahan logic database dan logis bisnis dan dengan multiple table
+
+```bash
+src/
+├── main.rs
+├── app.rs
+├── config.rs
+├── db/
+│   ├── mod.rs
+│   └── init.rs
+├── users/
+│   ├── mod.rs
+│   ├── model.rs
+│   ├── repository.rs
+│   ├── routes.rs
+│   └── service.rs
+└── products/
+    ├── mod.rs
+    ├── model.rs
+    ├── repository.rs
+    ├── routes.rs
+    └── service.rs
+```
+
+```bash
+ git checkout 06_repository_service_pattern
+
+# run it
+cargo run
+
+curl http://127.0.0.1:8080/users | jq
+
+curl -X POST http://127.0.0.1:8080/users \
+    -H "Content-Type: application/json" \
+    -d '{"name":"William"}' | jq
+
+curl http://127.0.0.1:8080/users | jq
+
+curl http://127.0.0.1:8080/products | jq
+
+curl -X POST http://127.0.0.1:8080/products \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Jus Durian", "price":11500}' | jq
+
+curl -X POST http://127.0.0.1:8080/products \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Durian Montong Palu", "price":45000}' | jq
+
+curl http://127.0.0.1:8080/products/2 | jq
+
+curl -X PUT http://127.0.0.1:8080/products/2 \
+    -H "Content-Type: application/json" \
+    -d '{"name":"Durian Sumba", "price":45000}' | jq
+
+curl http://127.0.0.1:8080/products/2 | jq
+
+curl -X PUT http://127.0.0.1:8080/products/2 \
+    -H "Content-Type: application/json" \
+    -d '{"price":36000}' | jq
+
+curl http://127.0.0.1:8080/products/2 | jq
+
+```
