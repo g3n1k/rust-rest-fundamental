@@ -24,4 +24,8 @@ impl Config {
                 .unwrap_or_else(|_| "sqlite://data.db".to_string()),
         }
     }
+
+    pub fn address(&self) -> String {
+        format!("{}:{}", self.host, self.port)
+    }
 }
