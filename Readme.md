@@ -176,8 +176,6 @@ curl -X PUT http://127.0.0.1:8080/products/2 \
     -H "Content-Type: application/json" \
     -d '{"name":"Durian Sumba", "price":45000}' | jq
 
-curl http://127.0.0.1:8080/products/2 | jq
-
 curl -X PUT http://127.0.0.1:8080/products/2 \
     -H "Content-Type: application/json" \
     -d '{"price":36000}' | jq
