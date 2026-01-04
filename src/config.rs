@@ -7,6 +7,8 @@ pub struct Config {
     pub host: String,
     pub port: u16,
     pub database_url: String,
+    pub jwt_secret: String,
+    pub jwt_exp_minutes: i64,
 }
 
 impl Config {
@@ -22,6 +24,11 @@ impl Config {
                 .expect("APP_PORT harus angka"),
             database_url: env::var("DATABASE_URL")
                 .unwrap_or_else(|_| "sqlite://data.db".to_string()),
+            jwt_exp_minutes: env::var("JWT_EXPIRE_MINUTES")
+                .unwrap_or_else(|_| "10".to_string())
+                .parse::<i64>()
+                .expect("JWT_EXPIRE_MINUTES harus angka"),
+            jwt_secret: env::var("JWT_SECRET").unwrap_or_else(|_| "mysuper-secret".to_string()),
         }
     }
 

@@ -1,6 +1,8 @@
 use crate::config::Config;
 use crate::db::DbPool;
 use crate::{products, users};
+// use actix_web::dev::HttpServiceFactory;
+use crate::auth;
 use actix_web::{App, HttpResponse, HttpServer, web};
 
 pub async fn run_app(config: Config, pool: DbPool) -> std::io::Result<()> {
@@ -11,12 +13,14 @@ pub async fn run_app(config: Config, pool: DbPool) -> std::io::Result<()> {
     HttpServer::new(move || {
         App::new()
             .app_data(web::Data::new(pool.clone()))
+            .app_data(web::Data::new(config.clone()))
             .route(
                 "/",
                 web::get().to(|| async { HttpResponse::Ok().body("✅ API Ready!") }),
             )
             .service(web::scope("/users").configure(users::routes::config))
             .service(web::scope("/products").configure(products::routes::config))
+            .service(web::scope("/auth").configure(auth::routes::config))
     })
     .bind(addr)?
     .run()

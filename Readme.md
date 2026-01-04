@@ -183,3 +183,72 @@ curl -X PUT http://127.0.0.1:8080/products/2 \
 curl http://127.0.0.1:8080/products/2 | jq
 
 ```
+
+## 07 jwt login
+
+```css
+src/
+├── auth/
+│   ├── mod.rs
+│   ├── model.rs
+│   ├── repository.rs
+│   ├── service.rs
+│   ├── routes.rs
+│   └── jwt.rs
+```
+auth module sendiri yg terpisah dari user
+
+flow
+```css
+POST /auth/login
+  ├─ cek email
+  ├─ verify password (bcrypt/argon2)
+  ├─ generate JWT
+  └─ return JSON token
+```
+
+upgrade table
+```sqlite
+ALTER TABLE users ADD COLUMN email TEXT UNIQUE;
+ALTER TABLE users ADD COLUMN password_hash TEXT;
+```
+
+create if not exist
+```sqlite
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL
+);
+
+UPDATE users
+SET email = 'user1@mail.com',
+    password_hash = '$argon2id$v=19$m=19456,t=2,p=1$vJSx9+RySj8RjRWmtxnd1Q$2YdywsiiyTGXvjiqAxT7TD5JNDAVlMgwu5oVHOuyGW0',
+    password = 'password123'
+WHERE id = 2;
+
+UPDATE users
+SET email = 'user2@mail.com',
+    password_hash = '$argon2id$v=19$m=19456,t=2,p=1$rDDEL9xxVFmN6M9+ADRCFg$KGI1x1dCeDCj4zNpv/6+S/jwExDhjEY8rfosrSPgozo',
+    password = 'rahasia123'
+WHERE id = 3;
+
+```
+
+
+client
+```bash
+Authorization: Bearer <token>
+```
+
+```bash
+git checkout 07_jwt_login
+
+cargo run
+
+curl -X POST http://127.0.0.1:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user1@mail.com","password":"password123"}' | jq
+
+```
