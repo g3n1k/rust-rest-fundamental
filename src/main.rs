@@ -4,6 +4,7 @@ mod config;
 mod db;
 mod products;
 mod users;
+mod middleware;
 
 use app::run_app;
 use config::Config;

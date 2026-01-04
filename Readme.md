@@ -252,3 +252,30 @@ curl -X POST http://127.0.0.1:8080/auth/login \
   -d '{"email":"user1@mail.com","password":"password123"}' | jq
 
 ```
+
+
+## 08 jwt middleware
+
+```bash
+git checkout 07_jwt_login
+
+cargo run
+
+curl -X POST http://127.0.0.1:8080/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user1@mail.com","password":"password123"}' | jq
+
+# result
+{
+  "access_token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjIsImV4cCI6MTc2NzU2MTQzOH0._j62Cay8xIELA5Qch0MgiVvJeABPEqCOWckPIfzDPD8",
+  "token_type": "Bearer"
+}
+
+curl http://127.0.0.1:8080/products \
+  -H "Authorization: Bearer <TOKEN>" | jq
+
+curl http://127.0.0.1:8080/products \
+  -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJzdWIiOjIsImV4cCI6MTc2NzU2MTQzOH0._j62Cay8xIELA5Qch0MgiVvJeABPEqCOWckPIfzDPD8" | jq
+
+
+```

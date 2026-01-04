@@ -1,9 +1,10 @@
 use crate::config::Config;
 use crate::db::DbPool;
-use crate::{products, users};
+use crate::{ products, users };
 // use actix_web::dev::HttpServiceFactory;
 use crate::auth;
-use actix_web::{App, HttpResponse, HttpServer, web};
+use actix_web::{ App, HttpResponse, HttpServer, web };
+use crate::middleware::JwtAuth;
 
 pub async fn run_app(config: Config, pool: DbPool) -> std::io::Result<()> {
     let addr = config.address();
@@ -16,13 +17,12 @@ pub async fn run_app(config: Config, pool: DbPool) -> std::io::Result<()> {
             .app_data(web::Data::new(config.clone()))
             .route(
                 "/",
-                web::get().to(|| async { HttpResponse::Ok().body("✅ API Ready!") }),
+                web::get().to(|| async { HttpResponse::Ok().body("✅ API Ready!") })
             )
-            .service(web::scope("/users").configure(users::routes::config))
-            .service(web::scope("/products").configure(products::routes::config))
+            .service(web::scope("/users").wrap(JwtAuth).configure(users::routes::config))
+            .service(web::scope("/products").wrap(JwtAuth).configure(products::routes::config))
             .service(web::scope("/auth").configure(auth::routes::config))
     })
-    .bind(addr)?
-    .run()
-    .await
+        .bind(addr)?
+        .run().await
 }

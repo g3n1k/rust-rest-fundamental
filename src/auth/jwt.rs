@@ -1,6 +1,6 @@
-use chrono::{Duration, Utc};
-use jsonwebtoken::{EncodingKey, Header, encode};
-use serde::{Deserialize, Serialize};
+use chrono::{ Duration, Utc };
+use jsonwebtoken::{ EncodingKey, Header, encode };
+use serde::{ Deserialize, Serialize };
 
 #[derive(Debug, Serialize, Deserialize)]
 pub struct Claims {
@@ -19,10 +19,8 @@ pub fn generate_jwt(user_id: i64, secret: &str, exp_minutes: i64) -> String {
         exp: expiration,
     };
 
-    encode(
-        &Header::default(),
-        &claims,
-        &EncodingKey::from_secret(secret.as_bytes()),
+    encode(&Header::default(), &claims, &EncodingKey::from_secret(secret.as_bytes())).expect(
+        "JWT encode failed"
     )
-    .expect("JWT encode failed")
 }
+// src/middleware/jwt_auth.rs
