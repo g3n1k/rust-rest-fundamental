@@ -279,3 +279,23 @@ curl http://127.0.0.1:8080/products \
 
 
 ```
+
+## 09_register_user
+target
+
+POST /auth/register
+
+```bash
+git checkout 09_regiter_user
+```
+
+test register
+```bash
+curl -X POST http://127.0.0.1:8080/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name":"Admin",
+    "email":"admin@mail.com",
+    "password":"secret123"
+  }' | jq
+```
